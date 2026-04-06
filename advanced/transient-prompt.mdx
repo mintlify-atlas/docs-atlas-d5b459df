@@ -1,0 +1,142 @@
+---
+title: "Transient prompt"
+description: "Replace previous prompts with a simpler version after each command, keeping your scrollback clean."
+---
+
+The transient prompt feature replaces already-executed prompts in your terminal scrollback with a simpler, shorter version. Only the current prompt is rendered in full — all previous prompts are replaced with a minimal substitute. This makes it easier to scan your command history and reduces visual clutter.
+
+<Warning>
+  The configurations in this section are subject to change in future releases of Starship.
+</Warning>
+
+## How it works
+
+When you run a command, Starship replaces the full prompt above with a compact version (typically just the `character` module, showing `❯` or `>`). Your scrollback shows only the condensed prompt alongside each command's output, while the live prompt at the bottom remains complete.
+
+## Setup by shell
+
+<Tabs>
+  <Tab title="PowerShell">
+    Run `Enable-TransientPrompt` in your shell session to activate transience. To make it permanent, add it to your `$PROFILE`. You can disable it at any time with `Disable-TransientPrompt`.
+
+    By default, the left side of the input is replaced with `>`. To customize it, define `Invoke-Starship-TransientFunction`. For example, to display the `character` module:
+
+    ```powershell
+    function Invoke-Starship-TransientFunction {
+      &starship module character
+    }
+
+    Invoke-Expression (&starship init powershell)
+
+    Enable-TransientPrompt
+    ```
+  </Tab>
+  <Tab title="Fish">
+    Run `enable_transience` in your shell session to activate transience. To make it permanent, add it to `~/.config/fish/config.fish`. You can disable it with `disable_transience`.
+
+    <Note>
+      In Fish, the transient prompt is only printed if the command line is non-empty and syntactically correct.
+    </Note>
+
+    By default, the left side is replaced with a bold-green `❯`. To customize it, define `starship_transient_prompt_func`. For example, to display the `character` module:
+
+    ```fish
+    function starship_transient_prompt_func
+      starship module character
+    end
+    starship init fish | source
+    enable_transience
+    ```
+
+    To also customize the right-side transient prompt, define `starship_transient_rprompt_func`. For example, to display the time the last command was started:
+
+    ```fish
+    function starship_transient_rprompt_func
+      starship module time
+    end
+    starship init fish | source
+    enable_transience
+    ```
+  </Tab>
+  <Tab title="Bash">
+    Transient prompt in Bash requires the [Ble.sh](https://github.com/akinomyoga/ble.sh) framework at v0.4 or higher.
+
+    In `~/.bashrc`, set the `prompt_ps1_transient` option:
+
+    ```bash
+    bleopt prompt_ps1_transient=always
+    ```
+
+    The value is a colon-separated list of fields:
+
+    | Field      | Behavior                                                                      |
+    | ---------- | ----------------------------------------------------------------------------- |
+    | `always`   | Always replace the previous prompt on leaving the command line.               |
+    | `same-dir` | Only replace the prompt if the working directory has not changed.             |
+    | `trim`     | Preserve only the last line of a multi-line prompt; erase the rest.           |
+
+    To customize what the left side is replaced with, set `prompt_ps1_final` in `~/.blerc` (or `~/.config/blesh/init.sh`). For example, to display the `character` module:
+
+    ```bash
+    bleopt prompt_ps1_final='$(starship module character)'
+    ```
+
+    To customize the right-side transient prompt, set `prompt_rps1_final`:
+
+    ```bash
+    bleopt prompt_rps1_final='$(starship module time)'
+    ```
+  </Tab>
+  <Tab title="Cmd (Clink)">
+    Transient prompt in Cmd requires [Clink](https://chrisant996.github.io/clink/). Enable it by running the following command once:
+
+    ```batch
+    clink set prompt.transient always
+    ```
+
+    The `prompt.transient` value can be one of:
+
+    | Value      | Behavior                                                           |
+    | ---------- | ------------------------------------------------------------------ |
+    | `always`   | Always replace the previous prompt.                                |
+    | `same_dir` | Replace only if the working directory is the same as last time.    |
+    | `off`      | Disable transience.                                                |
+
+    To customize the left-side transient prompt, define `starship_transient_prompt_func` in your `starship.lua`. For example, to display the `character` module:
+
+    ```lua
+    function starship_transient_prompt_func(prompt)
+      return io.popen("starship module character"
+        .." --keymap="..rl.getvariable('keymap')
+      ):read("*a")
+    end
+    load(io.popen('starship init cmd'):read("*a"))()
+    ```
+
+    To customize the right-side transient prompt, define `starship_transient_rprompt_func`. For example, to display the time the last command was started:
+
+    ```lua
+    function starship_transient_rprompt_func(prompt)
+      return io.popen("starship module time"):read("*a")
+    end
+    load(io.popen('starship init cmd'):read("*a"))()
+    ```
+  </Tab>
+  <Tab title="Zsh">
+    Zsh does not have native transient prompt support built into Starship. You can approximate the behavior using the `zle-line-finish` hook to redraw the prompt when a command is accepted.
+
+    Add the following to your `~/.zshrc`:
+
+    ```zsh
+    zle-line-finish() {
+      PROMPT="%F{green}❯%f "
+      zle reset-prompt
+    }
+    zle -N zle-line-finish
+    ```
+
+    <Tip>
+      Replace the `PROMPT` value with whatever minimal format you prefer for historical prompts.
+    </Tip>
+  </Tab>
+</Tabs>

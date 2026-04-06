@@ -1,0 +1,150 @@
+---
+title: "Configuration overview"
+description: "Learn where Starship stores its config file, how to create it, and the top-level options that control global prompt behavior."
+---
+
+Starship is configured via a single [TOML](https://toml.io) file at `~/.config/starship.toml`. Every setting—from module visibility to prompt layout—lives in that file.
+
+## Creating the config file
+
+```sh
+mkdir -p ~/.config && touch ~/.config/starship.toml
+```
+
+A minimal starting point:
+
+```toml
+# Get editor completions based on the config schema
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Insert a blank line between shell prompts
+add_newline = true
+
+# Replace the '❯' symbol with '➜'
+[character]
+success_symbol = '[➜](bold green)'
+
+# Disable the package module entirely
+[package]
+disabled = true
+```
+
+<Tip>
+  Adding `"$schema" = 'https://starship.rs/config-schema.json'` at the top of your config enables auto-completion and validation in editors that support JSON Schema (VS Code, Neovim with LSP, etc.).
+</Tip>
+
+## Overriding the config file location
+
+Set `STARSHIP_CONFIG` to use a file at a different path.
+
+<Tabs>
+  <Tab title="bash / zsh / fish">
+    ```sh
+    export STARSHIP_CONFIG=~/example/non/default/path/starship.toml
+    ```
+  </Tab>
+  <Tab title="PowerShell">
+    ```powershell
+    $ENV:STARSHIP_CONFIG = "$HOME\example\non\default\path\starship.toml"
+    ```
+  </Tab>
+  <Tab title="Cmd (starship.lua)">
+    ```lua
+    os.setenv('STARSHIP_CONFIG', 'C:\\Users\\user\\example\\non\\default\\path\\starship.toml')
+    ```
+  </Tab>
+</Tabs>
+
+## Overriding the cache location
+
+Starship logs warnings and errors to `~/.cache/starship/session_${STARSHIP_SESSION_KEY}.log` by default. Set `STARSHIP_CACHE` to change this.
+
+<Tabs>
+  <Tab title="bash / zsh / fish">
+    ```sh
+    export STARSHIP_CACHE=~/.starship/cache
+    ```
+  </Tab>
+  <Tab title="PowerShell">
+    ```powershell
+    $ENV:STARSHIP_CACHE = "$HOME\AppData\Local\Temp"
+    ```
+  </Tab>
+  <Tab title="Cmd (starship.lua)">
+    ```lua
+    os.setenv('STARSHIP_CACHE', 'C:\\Users\\user\\AppData\\Local\\Temp')
+    ```
+  </Tab>
+</Tabs>
+
+## Top-level prompt options
+
+These options go at the root of your `starship.toml` (not inside any `[module]` section).
+
+| Option               | Default                    | Description                                                                                     |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `format`             | `'$all'`                   | The overall prompt format. References modules by `$module_name`.                                |
+| `right_format`       | `''`                       | Content rendered on the right side of the prompt (right-prompt).                                |
+| `continuation_prompt`| `'[∙](bright-black) '`     | Prompt shown for continuation lines (e.g. multi-line commands).                                 |
+| `scan_timeout`       | `30`                       | Timeout (ms) for Starship to scan files in the current directory.                               |
+| `command_timeout`    | `500`                      | Timeout (ms) for commands executed by modules.                                                  |
+| `add_newline`        | `true`                     | Insert a blank line between shell prompts.                                                      |
+| `follow_symlinks`    | `true`                     | Follow symlinks when checking if a path is a git repository.                                    |
+| `palette`            | `''`                       | Name of a color palette defined in `[palettes.*]` to activate.                                  |
+| `palettes`           | `{}`                       | Map of named color palettes. Use to assign aliases to colors.                                   |
+
+### Example: custom format and timeouts
+
+```toml
+# ~/.config/starship.toml
+
+format = '''
+[┌───────────────────>](bold green)
+[│](bold green)$directory$rust$package
+[└─>](bold green) '''
+
+scan_timeout = 10
+add_newline = false
+```
+
+<Note>
+  `follow_symlinks = false` is recommended if you have symlinks pointing to networked or slow filesystems, as directory detection can block the prompt.
+</Note>
+
+## Disabling a module
+
+Every module supports a `disabled` option. Set it to `true` to hide that module from the prompt entirely.
+
+```toml
+[package]
+disabled = true
+```
+
+## Setting values from the command line
+
+Use `starship config` to set a single key without editing the file directly:
+
+```sh
+starship config add_newline false
+starship config character.success_symbol '[➜](bold green)'
+```
+
+## Viewing the computed config
+
+`starship print-config` prints the full resolved configuration (including all defaults):
+
+```sh
+starship print-config
+```
+
+To print only a specific module's config:
+
+```sh
+starship print-config --default character
+```
+
+## Key terminology
+
+- **Module**: A component in the prompt that displays information based on context—for example, `nodejs` shows the current Node.js version when you're in a Node.js project.
+- **Variable**: A sub-component of a module, such as `$version` inside the `nodejs` module.
+- **Format string**: A template string used to compose module output from variables and styled text groups. See [Format strings](/config/format-strings) for full syntax.

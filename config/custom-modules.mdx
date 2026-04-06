@@ -1,0 +1,264 @@
+---
+title: "Custom modules"
+description: "Create your own prompt modules that run shell commands, detect files, and display any information you want."
+---
+
+Custom modules let you add any information to your prompt by running a shell command and displaying its output. They live in `[custom.<name>]` sections of your config.
+
+## Basic example
+
+```toml
+# ~/.config/starship.toml
+
+[custom.my_project]
+description = "Shows project name from a .project file"
+command = "cat .project"
+when = "test -f .project"
+format = "[$symbol($output )]($style)"
+symbol = "📁 "
+style = "bold yellow"
+```
+
+This module:
+- Runs `cat .project` and captures its output
+- Only shows if the `when` command exits with code 0 (`test -f .project` succeeds when `.project` exists)
+- Renders the output styled in bold yellow with a folder symbol
+
+<Tip>
+  Multiple custom modules can be defined in the same config. They appear in the order they are defined unless you explicitly place `${custom.name}` in the top-level `format`.
+</Tip>
+
+## When a module is shown
+
+A custom module is shown when **any** of the following conditions are met:
+
+- A file matching `detect_files` exists in the current directory
+- A directory matching `detect_folders` exists in the current directory
+- A file matching `detect_extensions` exists in the current directory
+- The `when` command exits with code `0`
+- The current OS matches the `os` field (if defined)
+
+## All options
+
+<ParamField path="command" type="string" default="">
+  The shell command to run. Its stdout is captured as `$output`. The command is passed to the shell via stdin.
+</ParamField>
+
+<ParamField path="when" type="string | boolean" default="false">
+  A condition for showing the module. Either a boolean (`true`/`false`) or a shell command string. If a string, the module shows when the command exits with code `0`.
+</ParamField>
+
+<ParamField path="shell" type="string[]">
+  The shell to use when running `command` and `when`. First element is the shell path; remaining elements are arguments. Defaults to `STARSHIP_SHELL`, then `sh` on Linux/macOS, or `cmd /C` on Windows.
+
+  ```toml
+  shell = ['pwsh', '-NoProfile', '-Command', '-']
+  ```
+</ParamField>
+
+<ParamField path="description" type="string" default="'<custom module>'">
+  A human-readable description shown in `starship explain` output.
+</ParamField>
+
+<ParamField path="format" type="string" default="'[$symbol($output )]($style)'">
+  The format string for the module. Available variables: `$output`, `$symbol`, `$style`.
+</ParamField>
+
+<ParamField path="symbol" type="string" default="''">
+  A symbol displayed before the command output.
+</ParamField>
+
+<ParamField path="style" type="string" default="'bold green'">
+  The style for the module output. See [Format strings](/config/format-strings) for style syntax.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Set to `true` to hide this custom module.
+</ParamField>
+
+<ParamField path="os" type="string">
+  Restrict the module to a specific operating system. Accepted values match Rust's `std::env::consts::OS` (e.g. `linux`, `macos`, `windows`).
+</ParamField>
+
+<ParamField path="require_repo" type="boolean" default="false">
+  If `true`, only show the module in directories that contain a git repository. This option alone is not a sufficient display condition; combine it with `when` or detection options.
+</ParamField>
+
+<ParamField path="detect_files" type="string[]" default="[]">
+  File names to look for in the current directory. The module shows if any are found.
+</ParamField>
+
+<ParamField path="detect_folders" type="string[]" default="[]">
+  Directory names to look for in the current directory. The module shows if any are found.
+</ParamField>
+
+<ParamField path="detect_extensions" type="string[]" default="[]">
+  File extensions to look for in the current directory. The module shows if any files match.
+</ParamField>
+
+<ParamField path="use_stdin" type="boolean">
+  Override whether the command is passed via stdin (default) or as a shell argument. Only needed for shells that don't support stdin input.
+</ParamField>
+
+<ParamField path="ignore_timeout" type="boolean" default="false">
+  If `true`, ignore the global `command_timeout` and let the command run as long as needed.
+</ParamField>
+
+<ParamField path="unsafe_no_escape" type="boolean" default="false">
+  If `true`, command output is printed unescaped. Only enable this if you fully trust the command's output.
+</ParamField>
+
+## The `when` condition
+
+`when` accepts either a boolean or a shell command string:
+
+```toml
+# Always show
+when = true
+
+# Never show (default)
+when = false
+
+# Show when a file exists
+when = "test -f .project"
+
+# Show when an environment variable is set
+when = 'test -n "$MY_ENV_VAR"'
+
+# Show when inside a specific directory
+when = ''' test "$PWD" = "$HOME/work" '''
+```
+
+The module is shown when the `when` command exits with code `0`.
+
+## Specifying a shell
+
+If your `when` or `command` uses shell-specific syntax, set `shell` explicitly:
+
+<Tabs>
+  <Tab title="PowerShell">
+    ```toml
+    [custom.time]
+    command = 'time /T'
+    detect_extensions = ['pst']
+    shell = ['pwsh', '-NoProfile', '-Command', '-']
+    ```
+  </Tab>
+  <Tab title="bash">
+    ```toml
+    [custom.git_email]
+    command = 'git config user.email'
+    when = 'git rev-parse --is-inside-work-tree'
+    shell = ['bash', '--noprofile', '--norc', '-c']
+    use_stdin = false
+    ```
+  </Tab>
+  <Tab title="Nushell">
+    ```toml
+    [custom.nu_version]
+    command = 'version | get version'
+    shell = ['nu', '-c']
+    use_stdin = false
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Make sure your custom shell configuration exits gracefully. For PowerShell, always include `-NoProfile` and `-Command` to prevent Starship from entering a recursive loop where the shell tries to load a full profile (which includes Starship, which runs the custom command again).
+</Warning>
+
+## Controlling module order
+
+By default, custom modules appear in the order they were defined. To place a custom module at a specific position in the prompt, reference it explicitly in the top-level `format`:
+
+```toml
+# ~/.config/starship.toml
+
+# ${custom.foo} uses ${...} syntax because the name contains a dot
+format = '$directory${custom.my_project}$git_branch$character'
+
+[custom.my_project]
+command = "cat .project"
+when = "test -f .project"
+```
+
+## Practical examples
+
+### Show content of a project file
+
+```toml
+[custom.foo]
+command = 'echo foo'
+detect_files = ['foo']
+when = ''' test "$HOME" = "$PWD" '''
+format = ' transcending [$output]($style)'
+```
+
+### Show a custom environment badge
+
+```toml
+[custom.env_badge]
+description = "Shows the current ENVIRONMENT variable"
+command = 'echo $ENVIRONMENT'
+when = 'test -n "$ENVIRONMENT"'
+symbol = '🌍 '
+style = 'bold blue'
+format = '[$symbol$output ]($style)'
+```
+
+### Detect a monorepo workspace
+
+```toml
+[custom.workspace]
+description = "Shows the current yarn/npm workspace name"
+command = "cat package.json | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('name',''))\" 2>/dev/null"
+detect_files = ['package.json']
+require_repo = true
+symbol = '📦 '
+style = 'bold cyan'
+```
+
+## Custom modules vs `env_var`
+
+Starship has a dedicated `env_var` module for displaying environment variable values without running a command. Use it when you only need to show an existing variable.
+
+```toml
+# Show the value of $ENVIRONMENT directly
+[env_var.ENVIRONMENT]
+default = 'development'
+format = 'env: [$env_value]($style) '
+style = 'bold dimmed green'
+```
+
+| Feature                        | `[custom.*]` | `[env_var.*]` |
+| ------------------------------ | :----------: | :-----------: |
+| Runs a shell command           | Yes          | No            |
+| Reads an env var directly      | Indirectly   | Yes           |
+| Supports `when` condition      | Yes          | No            |
+| Supports file detection        | Yes          | No            |
+| Overhead                       | Higher       | Minimal       |
+
+Use `[env_var.*]` when you just need a variable's value. Use `[custom.*]` when you need to run a command or apply conditional logic.
+
+### `env_var` options
+
+| Option        | Default                               | Description                                                     |
+| ------------- | ------------------------------------- | --------------------------------------------------------------- |
+| `variable`    |                                       | The environment variable to display. Defaults to the key name.  |
+| `default`     |                                       | Value shown when the variable is not set.                       |
+| `format`      | `"with [$symbol$env_value]($style) "` | The format for the module.                                      |
+| `symbol`      | `""`                                  | Symbol before the variable value.                               |
+| `style`       | `"black bold dimmed"`                 | Style for the module.                                           |
+| `description` | `"<env_var module>"`                  | Description shown by `starship explain`.                        |
+| `disabled`    | `false`                               | Disables this module.                                           |
+
+Example showing multiple variables:
+
+```toml
+[env_var.SHELL]
+variable = 'SHELL'
+default = 'unknown shell'
+
+[env_var.USER]
+default = 'unknown user'
+```

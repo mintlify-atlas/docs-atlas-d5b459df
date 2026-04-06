@@ -1,0 +1,65 @@
+---
+title: "No Nerd Font preset"
+description: "A Starship preset that uses only emoji and powerline symbols — no Nerd Font required."
+---
+
+The No Nerd Font preset restricts module symbols to emoji and powerline character sets. Every symbol it uses is available in a standard terminal font, so you get a clean, readable prompt without installing any special font.
+
+<Tip>
+  This preset is planned to become the default Starship configuration in a future release.
+</Tip>
+
+## Apply the preset
+
+```bash
+starship preset no-nerd-font -o ~/.config/starship.toml
+```
+
+## What it changes
+
+The preset replaces a small number of symbols that would otherwise require a Nerd Font. Most modules are unaffected — only the ones that ship with Nerd Font glyphs by default are updated.
+
+| Module | Symbol applied |
+|--------|---------------|
+| `battery` (full) | `• ` |
+| `battery` (charging) | `⇡ ` |
+| `battery` (discharging) | `⇣ ` |
+| `battery` (unknown) | `❓ ` |
+| `battery` (empty) | `❗ ` |
+| `erlang` | `ⓔ ` |
+| `fortran` | `F ` |
+| `nodejs` | `[⬢](bold green) ` |
+| `pulumi` | `🧊 ` |
+| `typst` | `t ` |
+
+## Full configuration
+
+```toml
+"$schema" = 'https://starship.rs/config-schema.json'
+
+[battery]
+full_symbol = "• "
+charging_symbol = "⇡ "
+discharging_symbol = "⇣ "
+unknown_symbol = "❓ "
+empty_symbol = "❗ "
+
+[erlang]
+symbol = "ⓔ "
+
+[fortran]
+symbol = "F "
+
+[nodejs]
+symbol = "[⬢](bold green) "
+
+[pulumi]
+symbol = "🧊 "
+
+[typst]
+symbol = "t "
+```
+
+<Note>
+  This preset only overrides the symbols that would be problematic without a Nerd Font. All other modules continue to use their default configuration. If you want to replace every symbol with plain ASCII text, see the [Minimal presets](/presets/minimal) page for the plain-text-symbols preset instead.
+</Note>

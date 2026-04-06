@@ -1,97 +1,69 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Starship"
+description: "The minimal, blazing-fast, and infinitely customizable prompt for any shell."
 ---
 
-## Setting up
+Starship is a cross-shell prompt written in Rust. It shows only the information you need, exactly when you need it — the current directory, git status, language versions, cloud context, and much more — all with millisecond-level performance.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Starship on any OS using your preferred package manager or the install script.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get a beautiful, smart prompt running in minutes with step-by-step setup.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="sliders" href="/config/overview">
+    Customize every aspect of your prompt with a simple TOML configuration file.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Presets" icon="paintbrush" href="/presets/overview">
+    Jump-start your setup with community-crafted prompt themes ready to use.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why Starship?
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Blazing fast" icon="bolt">
+    Written in Rust, Starship renders your prompt in milliseconds — even with dozens of modules active.
+  </Card>
+  <Card title="Cross-shell" icon="terminal">
+    Works with Bash, Zsh, Fish, PowerShell, Nushell, Elvish, Ion, Cmd, Tcsh, Xonsh, and more.
+  </Card>
+  <Card title="100+ modules" icon="puzzle-piece">
+    Built-in support for Git, Node.js, Python, Rust, Go, Kubernetes, AWS, GCloud, and many more tools.
+  </Card>
+  <Card title="Infinitely customizable" icon="gear">
+    Configure format strings, colors, symbols, and conditions for every module via a single TOML file.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in 3 steps
 
-## Need inspiration?
+<Steps>
+  <Step title="Install Starship">
+    Install using the script, your OS package manager, or Cargo:
+    ```bash
+    curl -sS https://starship.rs/install.sh | sh
+    ```
+  </Step>
+  <Step title="Initialize in your shell">
+    Add the init line to your shell config. For example, in `~/.bashrc`:
+    ```bash
+    eval "$(starship init bash)"
+    ```
+  </Step>
+  <Step title="Configure (optional)">
+    Create `~/.config/starship.toml` and start customizing:
+    ```toml
+    # Get editor completions based on the config schema
+    "$schema" = 'https://starship.rs/config-schema.json'
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    [character]
+    success_symbol = '[➜](bold green)'
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  If you use a terminal that supports Nerd Fonts, install a [Nerd Font](https://www.nerdfonts.com/) for the best experience with icons and symbols in your prompt.
+</Tip>

@@ -1,0 +1,215 @@
+---
+title: "Custom commands and hooks"
+description: "Run code before the prompt renders, configure continuation prompts, add a right-side prompt, and switch between prompt profiles."
+---
+
+Starship exposes several hooks and configuration options that let you extend the prompt beyond what modules provide: run arbitrary code before the prompt is drawn, customise the continuation prompt, display content on the right side of the terminal, and switch between named prompt profiles.
+
+<Warning>
+  The configurations in this section are subject to change in future releases of Starship.
+</Warning>
+
+## Pre-prompt commands
+
+You can run a custom function immediately before Starship renders the prompt. This is useful for tasks like updating the terminal window title, printing separators, or logging session activity.
+
+<Tabs>
+  <Tab title="PowerShell">
+    Define a function named `Invoke-Starship-PreCommand`:
+
+    ```powershell
+    function Invoke-Starship-PreCommand {
+        $host.ui.Write("🚀")
+    }
+    ```
+
+    For example, to update the window title before each prompt:
+
+    ```powershell
+    # edit $PROFILE
+    function Invoke-Starship-PreCommand {
+      $host.ui.RawUI.WindowTitle = "$env:USERNAME@$env:COMPUTERNAME`: $pwd `a"
+    }
+
+    Invoke-Expression (&starship init powershell)
+    ```
+  </Tab>
+  <Tab title="Bash">
+    Bash does not have a formal `precmd` framework. Starship lets you assign a function name to `starship_precmd_user_func`, which Starship calls before drawing the prompt:
+
+    ```bash
+    function blastoff(){
+        echo "🚀"
+    }
+    starship_precmd_user_func="blastoff"
+    ```
+
+    To run code before each command executes (pre-execution hook), use the `DEBUG` trap. You **must** set the trap before initializing Starship:
+
+    ```bash
+    function blastoff(){
+        echo "🚀"
+    }
+    trap blastoff DEBUG     # Trap DEBUG *before* running starship
+    set -o functrace
+    eval $(starship init bash)
+    set +o functrace
+    ```
+
+    For example, to update the window title:
+
+    ```bash
+    function set_win_title(){
+        echo -ne "\033]0; $(basename "$PWD") \007"
+    }
+    starship_precmd_user_func="set_win_title"
+    ```
+  </Tab>
+  <Tab title="Fish">
+    In Fish you can add functions to the standard `fish_prompt` event or define `starship_precmd_user_func` equivalently. The recommended approach is to use Fish's built-in `fish_preexec` and `fish_prompt` events in your `~/.config/fish/config.fish`.
+
+    To set the window title before each prompt, for example:
+
+    ```fish
+    function set_win_title
+        echo -ne "\033]0; $(basename $PWD) \007"
+    end
+    starship init fish | source
+    ```
+  </Tab>
+  <Tab title="Zsh">
+    Add functions to the `precmd_functions` array in `~/.zshrc`:
+
+    ```bash
+    precmd_functions+=(set_win_title)
+    ```
+
+    For example, to update the window title:
+
+    ```bash
+    function set_win_title(){
+        echo -ne "\033]0; $(basename "$PWD") \007"
+    }
+    precmd_functions+=(set_win_title)
+    ```
+  </Tab>
+  <Tab title="Cmd (Clink)">
+    Clink provides `starship_preprompt_user_func` (runs before the prompt is drawn) and `starship_precmd_user_func` (runs before a command is executed). Define them in your `starship.lua`:
+
+    ```lua
+    -- Runs before the prompt is drawn
+    function starship_preprompt_user_func(prompt)
+      print("🚀")
+    end
+
+    load(io.popen('starship init cmd'):read("*a"))()
+    ```
+
+    ```lua
+    -- Runs before a command is executed; receives the command line as a string
+    function starship_precmd_user_func(line)
+      print("Executing: "..line)
+    end
+
+    load(io.popen('starship init cmd'):read("*a"))()
+    ```
+
+    To update the window title:
+
+    ```lua
+    function starship_preprompt_user_func(prompt)
+      console.settitle(os.getenv('USERNAME').."@"..os.getenv('COMPUTERNAME')..": "..os.getcwd())
+    end
+
+    load(io.popen('starship init cmd'):read("*a"))()
+    ```
+  </Tab>
+</Tabs>
+
+## Continuation prompt
+
+A continuation prompt appears instead of the normal prompt when you have entered an incomplete statement — for example, an unclosed parenthesis or quote. Starship exposes this as the `continuation_prompt` option in `starship.toml`.
+
+**Supported shells:** `bash`, `zsh`, `PowerShell`
+
+<Note>
+  `continuation_prompt` must be a literal string. Variables are not expanded inside it.
+</Note>
+
+The default continuation prompt is `'[∙](bright-black) '`. To customize it, set `continuation_prompt` at the top level of your config:
+
+```toml
+# ~/.config/starship.toml
+
+# A continuation prompt that displays two filled-in arrows
+continuation_prompt = '▶▶ '
+```
+
+## Right prompt
+
+Some shells support a right-aligned prompt that renders on the same line as the input cursor. Set the `right_format` option in `starship.toml` to populate it:
+
+```toml
+# ~/.config/starship.toml
+
+# A minimal left prompt
+format = """$character"""
+
+# Move the rest of the prompt to the right
+right_format = """$all"""
+```
+
+This produces output like:
+
+```
+▶                                   starship on  rprompt [!] is 📦 v0.57.0 via 🦀 v1.54.0 took 17s
+```
+
+**Supported shells:** elvish, fish, zsh, xonsh, cmd, nushell, bash (requires Ble.sh v0.4+)
+
+<Note>
+  The right prompt is a single line following the input cursor. To right-align content above the input line in a multi-line prompt, use the `fill` module instead.
+</Note>
+
+Any module that can appear in `format` can also appear in `right_format`. The `$all` variable only includes modules not already used in either `format` or `right_format`.
+
+## Prompt profiles
+
+Starship supports named prompt profiles. A profile is a named format string defined under `[profiles]` in your `starship.toml`. You activate it by passing `--profile <name>` to `starship prompt`.
+
+### Defining a profile
+
+Add a `[profiles]` table to your `starship.toml`:
+
+```toml
+# ~/.config/starship.toml
+
+[profiles]
+myprofile = "$character$directory$git_branch"
+```
+
+The profile value is a format string — the same syntax used for the top-level `format` option.
+
+### Activating a profile from your shell
+
+Pass `--profile` when initializing or invoking the prompt. For example, to activate `myprofile` in Bash, override the `PS1` assignment in your shell init after Starship is loaded:
+
+```bash
+PS1='$(starship prompt --profile myprofile)'
+```
+
+In Fish:
+
+```fish
+function fish_prompt
+    starship prompt --profile myprofile
+end
+```
+
+<Tip>
+  Profiles are useful for context-specific prompts — for example, a minimal prompt inside editor terminals or a verbose prompt in your main shell.
+</Tip>
+
+### The `claude-code` profile
+
+Starship ships with a built-in `claude-code` profile for use as a Claude Code statusline. It provides three dedicated modules: `claude_model`, `claude_context`, and `claude_cost`. This profile is activated automatically when running `starship statusline claude-code`.

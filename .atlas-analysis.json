@@ -1,0 +1,83 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Starship",
+  "projectDescription": "A minimal, blazing-fast, and infinitely customizable cross-shell prompt written in Rust.",
+  "theme": "willow",
+  "primaryColor": "#ba0da8",
+  "lightColor": "#f1c9eb",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "config/overview",
+              "config/format-strings",
+              "config/modules",
+              "config/custom-modules"
+            ]
+          },
+          {
+            "group": "Presets",
+            "pages": [
+              "presets/overview",
+              "presets/nerd-font",
+              "presets/no-nerd-font",
+              "presets/minimal"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/transient-prompt",
+              "advanced/custom-commands",
+              "advanced/performance"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/commands",
+              "reference/environment-variables",
+              "faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Cross-shell support (Bash, Zsh, Fish, PowerShell, Nushell, and more)",
+    "100+ built-in modules for languages, tools, and environments",
+    "Blazing-fast performance written in Rust",
+    "Infinitely customizable via TOML configuration",
+    "Intelligent context-aware display (only shows relevant info)",
+    "Nerd Font and emoji support",
+    "Community presets for quick beautiful setups",
+    "Custom modules and commands support"
+  ],
+  "publicApiSurface": [
+    "starship init <shell>",
+    "starship prompt",
+    "starship config <key> <value>",
+    "starship module <name>",
+    "starship preset <name>",
+    "starship print-config",
+    "starship explain",
+    "starship timings",
+    "starship toggle <module>",
+    "starship completions <shell>",
+    "starship bug-report"
+  ]
+}

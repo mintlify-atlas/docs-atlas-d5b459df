@@ -1,0 +1,215 @@
+---
+title: "Format strings"
+description: "Understand how Starship's format string syntax works—variables, text groups, style strings, conditional rendering, and TOML string types."
+---
+
+Every Starship module exposes a `format` option that controls what the module prints and how it looks. Format strings combine plain text, variables, and styled text groups.
+
+## Variables
+
+A variable starts with `$` followed by the variable name. Variable names can only contain letters, numbers, and `_`.
+
+```
+$version          → the value of the "version" variable
+$git_branch       → the value of the "git_branch" variable
+$git_branch $git_commit  → two variables separated by a space
+```
+
+If a variable is unset or empty, it renders as an empty string.
+
+## Text groups
+
+A text group applies a style to a piece of text (which may itself contain variables):
+
+```
+[text content](<style string>)
+```
+
+Examples from real modules:
+
+```
+[on](red bold)                      → prints "on" in bold red
+[⌘ $version](bold green)            → prints ⌘ followed by $version, in bold green
+[a [b](red) c](green)               → prints "a b c" where "b" is red, "a" and "c" green
+```
+
+### Conditional text groups
+
+A text group wrapped in `(` and `)` is **conditional**: it renders nothing if all variables inside are empty.
+
+```
+(@$region)        → renders nothing if $region is empty, otherwise "@<region>"
+(some text)       → always renders nothing—no variables inside
+```
+
+This is how modules hide optional segments when data is unavailable.
+
+## Style strings
+
+The second part of a text group is a style string. Combine tokens with spaces.
+
+### Color names
+
+| Token             | Effect                                      |
+| ----------------- | ------------------------------------------- |
+| `black`           | Black foreground                            |
+| `red`             | Red foreground                              |
+| `green`           | Green foreground                            |
+| `yellow`          | Yellow foreground                           |
+| `blue`            | Blue foreground                             |
+| `purple`          | Purple foreground                           |
+| `cyan`            | Cyan foreground                             |
+| `white`           | White foreground                            |
+| `bright-black`    | Bright black (dark gray) foreground         |
+| `bright-red`      | Bright red foreground                       |
+| `bright-green`    | Bright green foreground                     |
+| `bright-yellow`   | Bright yellow foreground                    |
+| `bright-blue`     | Bright blue foreground                      |
+| `bright-purple`   | Bright purple foreground                    |
+| `bright-cyan`     | Bright cyan foreground                      |
+| `bright-white`    | Bright white foreground                     |
+
+### Text attributes
+
+| Token           | Effect                                  |
+| --------------- | --------------------------------------- |
+| `bold`          | Bold text                               |
+| `italic`        | Italic text (terminal must support it)  |
+| `underline`     | Underlined text                         |
+| `dimmed`        | Dimmed/faint text                       |
+| `blink`         | Blinking text                           |
+| `hidden`        | Invisible text (still occupies space)   |
+| `strikethrough` | Strikethrough text                      |
+| `inverted`      | Swap foreground and background colors   |
+
+### Background colors
+
+Prefix any color with `bg:` to set the background:
+
+```
+bg:blue           → blue background
+bg:#bf5700        → hex color background
+```
+
+### ANSI 256 colors and hex values
+
+```
+fg:27             → ANSI color 27 (foreground)
+bg:255            → ANSI color 255 (background)
+fg:#ff8800        → hex color foreground
+bg:#bf5700        → hex color background (burnt orange)
+```
+
+### Combining tokens
+
+```
+'fg:green bg:blue'          → green text on blue background
+'bg:blue fg:bright-green'   → bright green text on blue background
+'bold fg:27'                → bold text with ANSI color 27
+'underline bg:#bf5700'      → underlined text on burnt orange background
+'bold italic fg:purple'     → bold italic purple text
+''                          → explicitly disables all styling
+```
+
+<Note>
+  Rendering depends on your terminal emulator. Some terminals brighten colors instead of bolding, and some color themes map normal and bright values to the same color.
+</Note>
+
+## Special characters that need escaping
+
+The following characters have special meaning in Starship format strings and must be escaped with `\` to appear literally:
+
+| Character | Escaped form |
+| --------- | ------------ |
+| `$`       | `\$`         |
+| `[`       | `\[`         |
+| `]`       | `\]`         |
+| `(`       | `\(`         |
+| `)`       | `\)`         |
+
+Example:
+
+```toml
+format = '\[\$\] '    # renders: [$] 
+```
+
+## TOML string types
+
+TOML offers four string types. Choosing the right one avoids double-escaping.
+
+| Syntax  | Type                      | Notes                                           |
+| ------- | ------------------------- | ----------------------------------------------- |
+| `'...'` | Literal string            | No escape sequences—backslashes are literal     |
+| `"..."` | Basic string              | Supports `\\`, `\n`, `\t`, etc.                 |
+| `'''...'''` | Multi-line literal    | Same as literal, spans multiple lines           |
+| `"""..."""` | Multi-line basic     | Supports escape sequences; newlines can be ignored with `\` |
+
+**Prefer literal strings** (`'...'`) for format strings—you can write Starship escape sequences without double-escaping:
+
+```toml
+# literal string — backslash is literal, no extra escaping needed
+format = '☺\☻ '
+
+# basic string — backslash must be doubled
+format = "☺\\☻ "
+
+# escaping Starship special characters in a literal string
+format = '\[\$\] '
+```
+
+### Multi-line format strings
+
+Use multi-line strings when your format spans multiple lines:
+
+```toml
+# literal multi-line string
+format = '''
+[┌─>](bold green)
+[└─>](bold green) '''
+
+# basic multi-line with escaped newline (no newline in output)
+format = """
+line1\
+line1
+line2\
+line2
+"""
+```
+
+## Real module format string examples
+
+### `git_branch` default format
+
+```toml
+format = 'on [$symbol$branch(:$remote_branch)]($style) '
+```
+
+- `$symbol` — the branch icon (default: ` `)
+- `$branch` — the current branch name
+- `(:$remote_branch)` — conditional: only shows if `$remote_branch` is set
+- The whole group is styled with `$style`
+
+### `nodejs` default format
+
+```toml
+format = 'via [$symbol($version )]($style)'
+```
+
+- `($version )` — conditional: the space only appears if `$version` is non-empty
+
+### `git_status` example
+
+```toml
+format = '([\[$all_status$ahead_behind\]]($style) )'
+```
+
+- `\[` and `\]` are escaped brackets (rendered literally)
+- The outer `(...)` makes the whole segment conditional
+
+### Custom styled format
+
+```toml
+[character]
+success_symbol = '[➜](bold green)'
+error_symbol = '[✗](bold red)'
+```

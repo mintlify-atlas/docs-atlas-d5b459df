@@ -1,0 +1,532 @@
+---
+title: "Built-in modules"
+description: "Browse Starship's 100+ built-in modules organized by category, with configuration examples and common options."
+---
+
+Starship ships with over 100 built-in modules that display information about your environment—language versions, cloud context, git state, system status, and more. Each module is auto-detected based on files in the current directory and only appears when relevant.
+
+Every module supports these common options:
+
+| Option     | Default  | Description                                                    |
+| ---------- | -------- | -------------------------------------------------------------- |
+| `format`   | varies   | Template string controlling module output. See [Format strings](/config/format-strings). |
+| `style`    | varies   | Style string for colors and text attributes.                   |
+| `symbol`   | varies   | Symbol displayed before the module output.                     |
+| `disabled` | `false`  | Set to `true` to hide the module completely.                   |
+
+<Tip>
+  Run `starship explain` to see which modules are active in your current directory and why.
+  Run `starship module <name>` to preview a single module's output in isolation.
+</Tip>
+
+## Version control
+
+<AccordionGroup>
+  <Accordion title="git_branch">
+    Shows the active branch (or commit hash in detached HEAD state).
+
+    ```toml
+    [git_branch]
+    symbol = '🌱 '
+    truncation_length = 20
+    truncation_symbol = '…'
+    ignore_branches = ['master', 'main']
+    style = 'bold purple'
+    ```
+
+    | Option              | Default                                           | Description                                         |
+    | ------------------- | ------------------------------------------------- | --------------------------------------------------- |
+    | `format`            | `'on [$symbol$branch(:$remote_branch)]($style) '` | The format for the module.                          |
+    | `symbol`            | `' '`                                            | Symbol before the branch name.                      |
+    | `truncation_length` | `2^63 - 1`                                        | Truncate branch name to N graphemes.                |
+    | `truncation_symbol` | `'…'`                                             | Symbol appended when truncated.                     |
+    | `ignore_branches`   | `[]`                                              | Branch names to hide (e.g. `['master', 'main']`).   |
+    | `only_attached`     | `false`                                           | Only show when not in detached HEAD state.          |
+    | `disabled`          | `false`                                           | Disables this module.                               |
+  </Accordion>
+
+  <Accordion title="git_commit">
+    Shows the current commit hash, and optionally the tag.
+
+    ```toml
+    [git_commit]
+    commit_hash_length = 4
+    tag_symbol = '🔖 '
+    tag_disabled = false
+    ```
+
+    | Option               | Default                      | Description                                              |
+    | -------------------- | ---------------------------- | -------------------------------------------------------- |
+    | `commit_hash_length` | `7`                          | Number of characters to display from the commit hash.    |
+    | `only_detached`      | `true`                       | Only show hash in detached HEAD state.                   |
+    | `tag_disabled`       | `true`                       | Disable tag display.                                     |
+    | `tag_symbol`         | `' 🏷  '`                    | Symbol prefixing the tag name.                           |
+    | `disabled`           | `false`                      | Disables this module.                                    |
+  </Accordion>
+
+  <Accordion title="git_status">
+    Shows symbols representing staged, unstaged, and untracked changes.
+
+    ```toml
+    [git_status]
+    conflicted = '🏳'
+    ahead = '🏎💨'
+    behind = '😰'
+    diverged = '😵'
+    untracked = '🤷'
+    modified = '📝'
+    staged = '[++\($count\)](green)'
+    deleted = '🗑'
+    ```
+
+    | Option         | Default   | Description                                         |
+    | -------------- | --------- | --------------------------------------------------- |
+    | `conflicted`   | `'='`     | Branch has merge conflicts.                         |
+    | `ahead`        | `'⇡'`     | Branch is ahead of remote.                          |
+    | `behind`       | `'⇣'`     | Branch is behind remote.                            |
+    | `diverged`     | `'⇕'`     | Branch has diverged from remote.                    |
+    | `untracked`    | `'?'`     | Untracked files present.                            |
+    | `modified`     | `'!'`     | Modified files present.                             |
+    | `staged`       | `'+'`     | Staged files present.                               |
+    | `deleted`      | `'✘'`     | Deleted files staged.                               |
+    | `disabled`     | `false`   | Disables this module.                               |
+  </Accordion>
+
+  <Accordion title="git_metrics">
+    Shows the number of added/deleted lines since the last commit.
+
+    ```toml
+    [git_metrics]
+    added_style = 'bold blue'
+    deleted_style = 'bold red'
+    disabled = false
+    ```
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+  </Accordion>
+
+  <Accordion title="git_state">
+    Shows the current operation in progress (REBASING, MERGING, BISECTING, etc.) with optional progress counters.
+
+    ```toml
+    [git_state]
+    rebase = 'REBASING'
+    merge = 'MERGING'
+    style = 'bold yellow'
+    ```
+  </Accordion>
+
+  <Accordion title="hg_branch, fossil_branch, pijul_channel">
+    Similar to `git_branch` but for Mercurial, Fossil, and Pijul repositories respectively.
+
+    ```toml
+    [hg_branch]
+    symbol = '🍀 '
+    style = 'bold green'
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Languages
+
+<AccordionGroup>
+  <Accordion title="nodejs">
+    Shows the current Node.js version. Auto-detected from `package.json`, `.nvmrc`, `.node-version`, `node_modules/`, and `.js`/`.ts` files.
+
+    ```toml
+    [nodejs]
+    format = 'via [🤖 $version](bold green) '
+    detect_files = ['package.json', '.node-version', '.nvmrc']
+    detect_folders = ['node_modules']
+    disabled = false
+    ```
+
+    | Option      | Default                              | Description                            |
+    | ----------- | ------------------------------------ | -------------------------------------- |
+    | `format`    | `'via [$symbol($version )]($style)'` | The format for the module.             |
+    | `symbol`    | `' '`                               | Symbol before the version number.      |
+    | `style`     | `'bold green'`                       | Style for the module.                  |
+    | `disabled`  | `false`                              | Disables this module.                  |
+  </Accordion>
+
+  <Accordion title="python">
+    Shows the Python version and active virtual environment. Auto-detected from `.py` files, `pyproject.toml`, `requirements.txt`, and others.
+
+    ```toml
+    [python]
+    symbol = '👾 '
+    pyenv_version_name = true
+    ```
+
+    ```toml
+    [python]
+    # Only use python3 binary
+    python_binary = 'python3'
+    ```
+
+    | Option               | Default                                                       | Description                                    |
+    | -------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
+    | `format`             | `'via [${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'` | The format for the module. |
+    | `symbol`             | `'🐍 '`                                                       | Symbol before the version.                     |
+    | `pyenv_version_name` | `false`                                                       | Use pyenv to get the version name.             |
+    | `python_binary`      | `['python', 'python3', 'python2']`                            | Which binary to run for version detection.     |
+    | `disabled`           | `false`                                                       | Disables this module.                          |
+  </Accordion>
+
+  <Accordion title="rust">
+    Shows the Rust version. Auto-detected from `Cargo.toml` and `.rs` files.
+
+    ```toml
+    [rust]
+    format = 'via [⚙️ $version](red bold)'
+    symbol = '🦀 '
+    ```
+
+    | Option     | Default                              | Description                  |
+    | ---------- | ------------------------------------ | ---------------------------- |
+    | `format`   | `'via [$symbol($version )]($style)'` | The format for the module.   |
+    | `symbol`   | `'🦀 '`                              | Symbol before the version.   |
+    | `style`    | `'bold red'`                         | Style for the module.        |
+    | `disabled` | `false`                              | Disables this module.        |
+  </Accordion>
+
+  <Accordion title="go">
+    Shows the Go version. Auto-detected from `go.mod`, `go.sum`, `go.work`, and `.go` files.
+
+    ```toml
+    [golang]
+    format = 'via [🏎💨 $version](bold cyan) '
+    ```
+  </Accordion>
+
+  <Accordion title="java">
+    Shows the Java version. Auto-detected from `pom.xml`, `build.gradle`, `.java`, `.class`, `.jar`, and similar files.
+
+    ```toml
+    [java]
+    symbol = '☕ '
+    style = 'red dimmed'
+    ```
+  </Accordion>
+
+  <Accordion title="Other language modules">
+    Starship includes modules for all of the following languages. Each follows the same pattern: auto-detected from relevant files, configurable via `format`, `symbol`, `style`, and `disabled`.
+
+    | Module        | Language          | Default symbol |
+    | ------------- | ----------------- | -------------- |
+    | `c`           | C                 | `C `           |
+    | `crystal`     | Crystal           | `🔮 `          |
+    | `dart`        | Dart              | `🎯 `          |
+    | `deno`        | Deno              | `🦕 `          |
+    | `dotnet`      | .NET              | `🎃 `          |
+    | `elixir`      | Elixir            | `💧 `          |
+    | `elm`         | Elm               | `🌳 `          |
+    | `erlang`      | Erlang/OTP        | ` `           |
+    | `fennel`      | Fennel            | `🧅 `          |
+    | `gleam`       | Gleam             | `⭐ `          |
+    | `haskell`     | Haskell           | `λ `           |
+    | `julia`       | Julia             | `ஃ `           |
+    | `kotlin`      | Kotlin            | `🅺 `          |
+    | `lua`         | Lua               | `🌙 `          |
+    | `nim`         | Nim               | `👑 `          |
+    | `nodejs`      | Node.js           | ` `           |
+    | `ocaml`       | OCaml             | `🐫 `          |
+    | `perl`        | Perl              | `🐪 `          |
+    | `php`         | PHP               | `🐘 `          |
+    | `purescript`  | PureScript        | `<= `          |
+    | `python`      | Python            | `🐍 `          |
+    | `raku`        | Raku              | `🦋 `          |
+    | `red`         | Red               | `🔴 `          |
+    | `rlang`       | R                 | `📐 `          |
+    | `ruby`        | Ruby              | `💎 `          |
+    | `rust`        | Rust              | `🦀 `          |
+    | `scala`       | Scala             | `🆂 `          |
+    | `swift`       | Swift             | `🐦 `          |
+    | `typst`       | Typst             | `t `           |
+    | `vlang`       | V                 | `V `           |
+    | `zig`         | Zig               | `⚡ `          |
+  </Accordion>
+</AccordionGroup>
+
+## Cloud and DevOps
+
+<AccordionGroup>
+  <Accordion title="aws">
+    Shows the current AWS region, profile, and credential expiration timer.
+
+    ```toml
+    [aws]
+    format = 'on [$symbol($profile )(\($region\) )]($style)'
+    style = 'bold blue'
+    symbol = '🅰 '
+
+    [aws.region_aliases]
+    ap-southeast-2 = 'au'
+    us-east-1 = 'va'
+    ```
+
+    | Option           | Default                                                          | Description                                     |
+    | ---------------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+    | `format`         | `'on [$symbol($profile )(\($region\) )(\[$duration\] )]($style)'` | The format for the module.                    |
+    | `symbol`         | `'☁️ '`                                                          | Symbol before the profile name.                 |
+    | `region_aliases` | `{}`                                                             | Map of region name aliases.                     |
+    | `force_display`  | `false`                                                          | Show even when no credentials are configured.   |
+    | `disabled`       | `false`                                                          | Disables this module.                           |
+  </Accordion>
+
+  <Accordion title="gcloud">
+    Shows the current Google Cloud active configuration, project, and region.
+
+    ```toml
+    [gcloud]
+    format = 'on [$symbol$account(@$domain)(\($region\))]($style) '
+    style = 'bold blue'
+    symbol = '☁️ '
+    ```
+  </Accordion>
+
+  <Accordion title="kubernetes">
+    Shows the current Kubernetes context and namespace.
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+
+    ```toml
+    [kubernetes]
+    format = 'on [⛵ ($user on )($cluster in )$context \($namespace\)](dimmed green) '
+    disabled = false
+    contexts = [
+      { context_pattern = "dev.local.cluster.k8s", style = "green", symbol = "💔 " },
+    ]
+    ```
+
+    | Option     | Default                                            | Description                               |
+    | ---------- | -------------------------------------------------- | ----------------------------------------- |
+    | `format`   | `'[$symbol$context( \($namespace\))]($style) in '` | The format for the module.                |
+    | `symbol`   | `'☸ '`                                             | Symbol before the context name.           |
+    | `contexts` | `[]`                                               | Per-context style and symbol overrides.   |
+    | `disabled` | `true`                                             | Disables this module.                     |
+  </Accordion>
+
+  <Accordion title="azure">
+    Shows the current Azure subscription name.
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+
+    ```toml
+    [azure]
+    disabled = false
+    format = 'on [$symbol($subscription)]($style) '
+    symbol = '󰠅 '
+    style = 'blue bold'
+    ```
+  </Accordion>
+
+  <Accordion title="terraform, helm, openstack, pulumi">
+    These modules display information about Terraform workspaces, Helm chart versions, OpenStack clouds, and Pulumi stacks respectively.
+
+    ```toml
+    [terraform]
+    format = 'via [🏎💨 $workspace]($style) '
+
+    [helm]
+    format = 'via [⎈ $version](bold white) '
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## System
+
+<AccordionGroup>
+  <Accordion title="directory">
+    Shows the current working directory. This module is always shown and cannot be disabled in the same way as other modules.
+
+    ```toml
+    [directory]
+    truncation_length = 3
+    truncate_to_repo = false
+    style = 'bold cyan'
+    read_only = '🔒'
+    ```
+
+    | Option              | Default         | Description                                                      |
+    | ------------------- | --------------- | ---------------------------------------------------------------- |
+    | `truncation_length` | `3`             | Number of parent directories to show.                            |
+    | `truncate_to_repo`  | `true`          | Truncate to the root of the current git repo.                    |
+    | `read_only`         | `'🔒'`          | Symbol shown when directory is read-only.                        |
+    | `style`             | `'bold cyan'`   | Style for the directory path.                                    |
+  </Accordion>
+
+  <Accordion title="username">
+    Shows the active user's username. Only shown when root, on SSH, or when `show_always = true`.
+
+    ```toml
+    [username]
+    style_user = 'white bold'
+    style_root = 'black bold'
+    format = 'user: [$user]($style) '
+    disabled = false
+    show_always = true
+    ```
+  </Accordion>
+
+  <Accordion title="hostname">
+    Shows the system hostname. Only shown on SSH sessions by default.
+
+    ```toml
+    [hostname]
+    ssh_only = false
+    format = '[$ssh_symbol](bold blue) on [$hostname](bold red) '
+    ```
+  </Accordion>
+
+  <Accordion title="battery">
+    Shows the battery charge percentage. Only visible when battery is below 10% by default.
+
+    ```toml
+    [battery]
+    full_symbol = '🔋 '
+    charging_symbol = '⚡️ '
+    discharging_symbol = '💀 '
+
+    [[battery.display]]
+    threshold = 30
+    style = 'bold yellow'
+    ```
+  </Accordion>
+
+  <Accordion title="cmd_duration">
+    Shows how long the last command took. Only shown when the command exceeds the threshold.
+
+    ```toml
+    [cmd_duration]
+    min_time = 500
+    format = 'underwent [$duration](bold yellow)'
+    ```
+  </Accordion>
+
+  <Accordion title="time">
+    Shows the current time.
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+
+    ```toml
+    [time]
+    disabled = false
+    format = '🕙[\[ $time \]]($style) '
+    time_format = '%T'
+    ```
+  </Accordion>
+
+  <Accordion title="memory_usage">
+    Shows current RAM and swap usage.
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+
+    ```toml
+    [memory_usage]
+    disabled = false
+    threshold = -1
+    symbol = ' '
+    style = 'bold dimmed green'
+    ```
+  </Accordion>
+
+  <Accordion title="status">
+    Shows the exit code of the last command.
+
+    <Note>This module is disabled by default. Set `disabled = false` to enable it.</Note>
+
+    ```toml
+    [status]
+    style = 'bg:blue'
+    symbol = '🔴 '
+    success_symbol = '🟢 SUCCESS'
+    format = '[\[$symbol$common_meaning$signal_name$maybe_int\]]($style) '
+    disabled = false
+    ```
+  </Accordion>
+
+  <Accordion title="os, shell, jobs, shlvl, localip">
+    Additional system modules:
+
+    - **`os`** — shows the current operating system name/icon (disabled by default)
+    - **`shell`** — shows which shell is running (disabled by default)
+    - **`jobs`** — shows the number of background jobs
+    - **`shlvl`** — shows the shell nesting level
+    - **`localip`** — shows the local IP address (disabled by default)
+  </Accordion>
+</AccordionGroup>
+
+## Package managers and tools
+
+<AccordionGroup>
+  <Accordion title="package">
+    Shows the version from the current project's package manifest (`package.json`, `Cargo.toml`, `pyproject.toml`, etc.).
+
+    ```toml
+    [package]
+    format = 'via [🎁 $version](208 bold) '
+    ```
+  </Accordion>
+
+  <Accordion title="docker_context">
+    Shows the current Docker context when not set to `default`.
+
+    ```toml
+    [docker_context]
+    format = 'via [🐋 $context](blue bold)'
+    ```
+  </Accordion>
+
+  <Accordion title="conda">
+    Shows the current conda environment when `$CONDA_DEFAULT_ENV` is set.
+
+    ```toml
+    [conda]
+    format = '[$symbol$environment](dimmed green) '
+    ```
+  </Accordion>
+
+  <Accordion title="nix_shell">
+    Shows the nix-shell environment name.
+
+    ```toml
+    [nix_shell]
+    impure_msg = '[impure shell](bold red)'
+    pure_msg = '[pure shell](bold green)'
+    unknown_msg = '[unknown shell](bold yellow)'
+    format = 'via [☃️ $state( \($name\))](bold blue) '
+    ```
+  </Accordion>
+
+  <Accordion title="buf, bun, cmake, daml, direnv, gradle, guix_shell, meson, mise, mojo, nats, pixi, spack, vagrant, xmake">
+    Starship also includes modules for these tools and package managers. Each follows the same auto-detection pattern.
+
+    ```toml
+    [buf]
+    symbol = '🦬 '
+
+    [bun]
+    format = 'via [🍔 $version](bold green) '
+
+    [direnv]
+    disabled = false
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Debugging a single module
+
+To preview what a specific module outputs in the current directory:
+
+```sh
+starship module git_branch
+starship module nodejs
+starship module python
+```
+
+To see all active modules and why they are shown:
+
+```sh
+starship explain
+```

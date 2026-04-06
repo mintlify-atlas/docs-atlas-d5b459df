@@ -1,0 +1,115 @@
+---
+title: "Presets"
+description: "Pre-built Starship configurations you can apply in one command."
+---
+
+Presets are community-crafted Starship configurations that change how your prompt looks and behaves. Each preset is a complete `starship.toml` file you can apply instantly without writing any configuration by hand.
+
+## How to use a preset
+
+<Steps>
+  <Step title="List available presets">
+    See all preset names built into your installed version of Starship:
+
+    ```bash
+    starship preset --list
+    ```
+  </Step>
+  <Step title="Preview a preset">
+    Print a preset's TOML config to stdout without changing anything:
+
+    ```bash
+    starship preset <preset-name>
+    ```
+  </Step>
+  <Step title="Apply a preset">
+    Write the preset directly to your Starship config file:
+
+    ```bash
+    starship preset <preset-name> -o ~/.config/starship.toml
+    ```
+
+    <Warning>
+      This overwrites your existing `~/.config/starship.toml`. Back it up first if you have customizations you want to keep.
+    </Warning>
+  </Step>
+</Steps>
+
+## Available presets
+
+<CardGroup cols={2}>
+  <Card title="Nerd Font Symbols" icon="font" href="/presets/nerd-font">
+    Replaces all module symbols with Nerd Font icons for a visually rich prompt. Requires a Nerd Font installed in your terminal.
+  </Card>
+  <Card title="No Nerd Font" icon="text-size" href="/presets/no-nerd-font">
+    Uses only emoji and powerline symbols — no Nerd Font required. Works in any standard terminal.
+  </Card>
+  <Card title="Minimal presets" icon="minus" href="/presets/minimal">
+    A set of presets that reduce visual clutter: plain text symbols, no runtime versions, and no empty icons.
+  </Card>
+  <Card title="Pure Prompt" icon="terminal" href="/presets/minimal#pure-preset">
+    Emulates the look and behavior of the Pure zsh theme — minimal, single-line, and focused.
+  </Card>
+</CardGroup>
+
+## Other presets
+
+These presets ship with Starship and can be applied with the commands shown below.
+
+### Bracketed Segments
+
+Changes the format of all built-in modules to show their segment in brackets instead of using the default Starship wording ("via", "on", etc.).
+
+```bash
+starship preset bracketed-segments -o ~/.config/starship.toml
+```
+
+### Pastel Powerline
+
+A powerline-style prompt with pastel colors, inspired by [M365Princess](https://github.com/JanDeDobbeleer/oh-my-posh/blob/main/themes/M365Princess.omp.json). Also demonstrates path substitution.
+
+<Note>Requires a Nerd Font — the example uses Caskaydia Cove Nerd Font.</Note>
+
+```bash
+starship preset pastel-powerline -o ~/.config/starship.toml
+```
+
+### Tokyo Night
+
+A dark, atmospheric prompt inspired by the [tokyo-night-vscode-theme](https://github.com/enkia/tokyo-night-vscode-theme).
+
+<Note>Requires a Nerd Font installed in your terminal.</Note>
+
+```bash
+starship preset tokyo-night -o ~/.config/starship.toml
+```
+
+### Gruvbox Rainbow
+
+A colorful powerline-style preset using the Gruvbox dark palette. Heavily inspired by Pastel Powerline and Tokyo Night.
+
+<Note>Requires a Nerd Font installed in your terminal.</Note>
+
+```bash
+starship preset gruvbox-rainbow -o ~/.config/starship.toml
+```
+
+### Jetpack
+
+A pseudo-minimalist preset inspired by the [geometry](https://github.com/geometry-zsh/geometry) and [spaceship](https://github.com/spaceship-prompt/spaceship-prompt) prompts. Uses the terminal's own color theme and places language/tool info in the right prompt.
+
+<Note>Requires a shell with right-prompt support. JetBrains Mono is recommended.</Note>
+
+```bash
+starship preset jetpack -o ~/.config/starship.toml
+```
+
+### Catppuccin Powerline
+
+A powerline-style preset using the [Catppuccin](https://github.com/catppuccin/catppuccin) theme palette. A minimally modified version of Gruvbox Rainbow. Uses Mocha by default, but you can switch to `catppuccin_frappe`, `catppuccin_macchiato`, or `catppuccin_latte` by editing the `palette` option.
+
+<Note>Requires a Nerd Font installed in your terminal.</Note>
+
+```bash
+starship preset catppuccin-powerline -o ~/.config/starship.toml
+```

@@ -1,0 +1,292 @@
+---
+title: "CLI reference"
+description: "Complete reference for all Starship commands and flags."
+---
+
+Starship is invoked as `starship <command> [options]`. All commands print to stdout unless otherwise noted. No flags are globally required — Starship uses as much context as is provided.
+
+---
+
+## `starship init <shell>`
+
+Prints the shell function used to initialize Starship. Your shell's config file sources this output to hook Starship into the prompt.
+
+```bash
+eval "$(starship init bash)"
+```
+
+**Supported shells:** `bash`, `zsh`, `fish`, `powershell`, `elvish`, `ion`, `nu`, `cmd`, `tcsh`, `xonsh`
+
+| Flag | Description |
+|------|-------------|
+| `--print-full-init` | Print the full initialization script instead of the lightweight stub. |
+
+The default behavior prints a minimal stub that sources the full init on first use. Pass `--print-full-init` to embed the complete script directly.
+
+---
+
+## `starship prompt`
+
+Renders and prints the full Starship prompt. Your shell calls this on every prompt draw, passing context flags so Starship can display accurate information.
+
+```bash
+starship prompt --status=$? --jobs=$(jobs -p | wc -l)
+```
+
+### Prompt type flags
+
+| Flag | Description |
+|------|-------------|
+| `--right` | Print the right-side prompt instead of the standard left prompt. |
+| `--profile <name>` | Print the prompt using a named profile. Conflicts with `--right`. |
+| `--continuation` | Print the continuation prompt (shown on multi-line input). Conflicts with `--right` and `--profile`. |
+
+### Context flags
+
+These flags provide shell context to Starship modules. All are optional.
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--status <code>` | `-s` | Exit status code of the previously run command. |
+| `--pipestatus <codes>` | | Space-separated exit codes for each process in a pipeline (Bash, Fish, Zsh). |
+| `--jobs <n>` | `-j` | Number of currently running background jobs. |
+| `--cmd-duration <ms>` | `-d` | Execution duration of the last command, in milliseconds. |
+| `--keymap <name>` | `-k` | Current keymap of the shell (e.g., `viins`, `vicmd`). Default: `viins`. |
+| `--terminal-width <n>` | `-w` | Width of the current interactive terminal in columns. |
+| `--path <path>` | `-p` | The filesystem path the prompt should render for. |
+| `--logical-path <path>` | `-P` | Logical/virtual path representation (used when the physical path differs). |
+| `--shlvl <n>` | | Current value of `SHLVL`, for shells that mis-handle it inside `$()`. |
+
+---
+
+## `starship module <name>`
+
+Prints a single Starship module. Useful for debugging a specific module or embedding it in a custom prompt.
+
+```bash
+starship module git_branch
+```
+
+```bash
+# List all available modules
+starship module --list
+```
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--list` | `-l` | List all available module names and exit. |
+
+This command also accepts all [context flags](#context-flags) from `starship prompt`.
+
+---
+
+## `starship config [key] [value]`
+
+Edits your Starship configuration.
+
+```bash
+# Open config file in $EDITOR
+starship config
+
+# Set a specific configuration key
+starship config add_newline false
+```
+
+| Usage | Description |
+|-------|-------------|
+| `starship config` | Opens `~/.config/starship.toml` (or `$STARSHIP_CONFIG`) in `$EDITOR`. |
+| `starship config <key> <value>` | Sets `key` to `value` in the config file directly. |
+
+<Note>
+  Both `key` and `value` must be provided together — supplying only a key is not valid.
+</Note>
+
+---
+
+## `starship print-config`
+
+Prints the fully computed Starship configuration as TOML, merging your config file with all defaults.
+
+```bash
+starship print-config
+```
+
+```bash
+# Print the built-in default config instead
+starship print-config --default
+```
+
+```bash
+# Print specific keys only
+starship print-config git_branch format
+```
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--default` | `-d` | Print the built-in default configuration instead of your computed config. |
+| `[name...]` | | One or more configuration key names to print (prints all if omitted). |
+
+---
+
+## `starship toggle <name> [value]`
+
+Toggles a configuration key on a named module. By default, toggles the `disabled` key.
+
+```bash
+# Disable the git_branch module
+starship toggle git_branch
+
+# Toggle a different key
+starship toggle git_branch show_remote_url
+```
+
+| Argument | Description |
+|----------|-------------|
+| `<name>` | The name of the module to toggle. |
+| `[value]` | The config key to toggle. Defaults to `disabled`. |
+
+---
+
+## `starship preset <name>`
+
+Prints or applies a named community preset configuration.
+
+```bash
+# Print a preset to stdout
+starship preset nerd-font-symbols
+
+# Write a preset to a file
+starship preset nerd-font-symbols --output ~/.config/starship.toml
+
+# List all available presets
+starship preset --list
+```
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--output <file>` | `-o` | Write the preset config to a file instead of printing to stdout. Conflicts with `--list`. |
+| `--list` | `-l` | List all available preset names. |
+
+---
+
+## `starship explain`
+
+Prints a description of each module currently shown in the prompt, along with the value it is displaying and why it is active.
+
+```bash
+starship explain
+```
+
+This command accepts all [context flags](#context-flags) from `starship prompt`.
+
+---
+
+## `starship timings`
+
+Prints the render time of every active module. Use this to identify slow modules.
+
+```bash
+starship timings
+```
+
+Modules that took more than 1 ms to execute or that produced output are shown with their timing breakdown. This command accepts all [context flags](#context-flags) from `starship prompt`.
+
+<Tip>
+  Combine with `STARSHIP_LOG=trace` for the most detailed performance output:
+
+  ```bash
+  STARSHIP_LOG=trace starship timings
+  ```
+</Tip>
+
+---
+
+## `starship completions <shell>`
+
+Generates shell completion scripts and prints them to stdout.
+
+```bash
+starship completions bash > ~/.local/share/bash-completion/completions/starship
+```
+
+**Supported shells:** `bash`, `elvish`, `fish`, `nushell`, `powershell` (aliases: `pwsh`, `power-shell`), `zsh`
+
+<Tabs>
+  <Tab title="Bash">
+    ```bash
+    starship completions bash > ~/.local/share/bash-completion/completions/starship
+    ```
+  </Tab>
+  <Tab title="Zsh">
+    ```zsh
+    starship completions zsh > ~/.zfunc/_starship
+    # Ensure ~/.zfunc is in your $fpath before calling compinit
+    ```
+  </Tab>
+  <Tab title="Fish">
+    ```fish
+    starship completions fish > ~/.config/fish/completions/starship.fish
+    ```
+  </Tab>
+  <Tab title="PowerShell">
+    ```powershell
+    starship completions powershell | Out-String | Invoke-Expression
+    ```
+  </Tab>
+  <Tab title="Nushell">
+    ```nu
+    starship completions nushell | save -f ~/.cache/starship/completions.nu
+    # Then source the file in your config.nu
+    ```
+  </Tab>
+  <Tab title="Elvish">
+    ```elvish
+    starship completions elvish >> ~/.elvish/rc.elv
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## `starship bug-report`
+
+Opens a pre-populated GitHub issue in your browser with details about your Starship version, shell, operating system, and configuration. Use this when filing a bug.
+
+```bash
+starship bug-report
+```
+
+---
+
+## `starship statusline <provider>`
+
+Prints a statusline prompt for a specific external tool integration. Currently supports the `claude-code` provider (also aliased as `claude`).
+
+```bash
+starship statusline claude-code
+```
+
+| Argument | Description |
+|----------|-------------|
+| `<provider>` | The statusline provider. Accepted value: `claude-code` (alias: `claude`). |
+| `--profile <name>` | Use a named prompt profile. Defaults to `claude-code` for the `claude-code` provider. |
+
+This command also accepts all [context flags](#context-flags) from `starship prompt`.
+
+<Note>
+  `starship statusline` is used internally by Claude Code to render a statusline prompt. It is not needed for normal shell prompt usage.
+</Note>
+
+---
+
+## `starship session`
+
+Generates a random 16-character alphanumeric session key and prints it to stdout. This is used internally by shell init scripts to name per-session log files.
+
+```bash
+starship session
+```
+
+<Note>
+  You do not normally need to call this directly. Shell init scripts call it automatically to set `STARSHIP_SESSION_KEY`.
+</Note>

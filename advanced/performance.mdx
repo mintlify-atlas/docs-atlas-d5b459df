@@ -1,0 +1,150 @@
+---
+title: "Performance tuning"
+description: "Diagnose slow prompts and configure timeouts, disabled modules, and logging to keep Starship fast."
+---
+
+Starship is designed to be fast, but some modules involve filesystem scans, git operations, or external commands that can add latency — especially in large repositories or on slow network filesystems. This page covers how to measure, diagnose, and improve prompt rendering speed.
+
+## Diagnosing slow prompts
+
+### `starship timings`
+
+Run `starship timings` to see how long each active module takes to render:
+
+```bash
+starship timings
+```
+
+The output lists every module that contributed to the last prompt, along with the time each one took in milliseconds. Modules that took the longest appear at the top. Use this to identify which modules are worth tuning or disabling.
+
+### `starship explain`
+
+Run `starship explain` to see which modules are active in the current directory and why:
+
+```bash
+starship explain
+```
+
+The output describes each active module and the condition that triggered it — for example, the presence of a `package.json` file activating the `nodejs` module. Use this to confirm that only the modules you want are running.
+
+## Common slow modules
+
+<AccordionGroup>
+  <Accordion title="git_status and git_metrics">
+    Git status checks can be slow in repositories with many files or submodules. The `git_status` module runs git operations on every prompt render.
+
+    To disable submodule scanning, which is often the main source of slowness in monorepos:
+
+    ```toml
+    # ~/.config/starship.toml
+
+    [git_status]
+    ignore_submodules = true
+    ```
+
+    To disable `git_metrics` entirely (it is disabled by default, but if you have enabled it):
+
+    ```toml
+    [git_metrics]
+    disabled = true
+    ```
+
+    To disable `git_status` entirely:
+
+    ```toml
+    [git_status]
+    disabled = true
+    ```
+  </Accordion>
+  <Accordion title="package">
+    The `package` module reads files like `package.json`, `Cargo.toml`, `pyproject.toml`, and others to display the current project version. If you don't need the version in your prompt, disabling it saves a filesystem read on every render:
+
+    ```toml
+    # ~/.config/starship.toml
+
+    [package]
+    disabled = true
+    ```
+  </Accordion>
+  <Accordion title="Custom modules with slow commands">
+    Custom modules that run shell commands via the `command` option are subject to `command_timeout`. If your custom module's command is slow, either optimize the command or increase the timeout:
+
+    ```toml
+    # ~/.config/starship.toml
+
+    [custom.my_module]
+    command = "my-slow-tool --query"
+    when = "test -f .my-config"
+    ```
+
+    Speed up the `when` condition first — if the condition exits early, the `command` never runs. If the command itself is unavoidably slow, consider disabling the module in contexts where you don't need it.
+
+    <Note>
+      Custom modules also support `ignore_timeout = true` to bypass `command_timeout` entirely for a specific module. Use this only when you know the command will eventually complete.
+    </Note>
+  </Accordion>
+</AccordionGroup>
+
+## Timeout configuration
+
+Starship provides two global timeout options in `starship.toml`:
+
+| Option            | Default | Description                                                 |
+| ----------------- | ------- | ----------------------------------------------------------- |
+| `scan_timeout`    | `30`    | Timeout for file scanning operations, in milliseconds.      |
+| `command_timeout` | `500`   | Timeout for external commands executed by modules, in milliseconds. |
+
+```toml
+# ~/.config/starship.toml
+
+# Reduce file scan timeout for faster prompts on large directories
+scan_timeout = 10
+
+# Allow slower commands more time before they are killed
+command_timeout = 1000
+```
+
+<Tip>
+  Lowering `scan_timeout` is usually safe and can noticeably reduce prompt latency on directories with many files.
+</Tip>
+
+## Disabling modules
+
+Any module can be disabled with `disabled = true`. Disabled modules are skipped entirely and add no latency:
+
+```toml
+# ~/.config/starship.toml
+
+[package]
+disabled = true
+
+[git_metrics]
+disabled = true
+```
+
+Only enable the modules you actively use. You can see all currently active modules with `starship explain`.
+
+## Debug logging
+
+To get detailed logs of what Starship is doing during a prompt render, set the `STARSHIP_LOG` environment variable to `debug` and redirect stderr to a file:
+
+```bash
+STARSHIP_LOG=debug starship prompt 2>~/starship.log
+```
+
+The log file will contain timing information, module execution details, and any warnings or errors. This is useful for diagnosing unexpected slowness or modules that are not rendering as expected.
+
+By default, Starship logs warnings and errors to `~/.cache/starship/session_${STARSHIP_SESSION_KEY}.log`. You can change the log directory with the `STARSHIP_CACHE` environment variable:
+
+```bash
+export STARSHIP_CACHE=~/.starship/cache
+```
+
+## Summary: tips for a fast prompt
+
+- Run `starship timings` to identify slow modules.
+- Disable modules you don't use with `disabled = true`.
+- Lower `scan_timeout` if you don't need deep file scanning.
+- Set `ignore_submodules = true` in `git_status` for large repositories.
+- Optimize `when` conditions in custom modules so they exit fast.
+- Use `STARSHIP_LOG=debug` to investigate unexpected slowness.

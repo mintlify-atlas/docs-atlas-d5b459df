@@ -1,0 +1,149 @@
+---
+title: "FAQ"
+description: "Answers to common questions about Starship configuration, debugging, and compatibility."
+---
+
+<AccordionGroup>
+
+  <Accordion title="What is the configuration used in the demo GIF?">
+    The demo uses the following setup:
+
+    - **Terminal emulator**: [iTerm2](https://iterm2.com/) with the Minimal theme and the [Snazzy](https://github.com/sindresorhus/iterm2-snazzy) color scheme
+    - **Font**: [FiraCode Nerd Font](https://www.nerdfonts.com/font-downloads)
+    - **Shell**: [Fish Shell](https://fishshell.com/)
+    - **Prompt**: Starship with [matchai's dotfiles](https://github.com/matchai/dotfiles/blob/b6c6a701d0af8d145a8370288c00bb9f0648b5c2/.config/fish/config.fish)
+  </Accordion>
+
+  <Accordion title="How do I get command completion as shown in the demo GIF?">
+    Completion (autosuggestions) is a feature of your shell, not Starship. The demo uses [Fish Shell](https://fishshell.com/), which provides autosuggestions by default.
+
+    If you use Zsh, [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) provides the same behavior.
+  </Accordion>
+
+  <Accordion title="Do top-level format and module.disabled do the same thing?">
+    Yes — both can disable a module. However, `<module>.disabled` is the preferred approach for these reasons:
+
+    - It is more explicit about intent than omitting the module from `format`.
+    - Newly released modules are added to the default `format` automatically, so you won't miss them if you use `disabled` instead of a manually curated format string.
+  </Accordion>
+
+  <Accordion title="The docs say Starship is cross-shell. Why isn't my preferred shell supported?">
+    The Starship binary is stateless and shell-agnostic. As long as your shell supports prompt customization and command substitution, you can integrate Starship manually. Here is a minimal Bash example:
+
+    ```bash
+    # Get the status code from the last command executed
+    STATUS=$?
+
+    # Get the number of jobs running
+    NUM_JOBS=$(jobs -p | wc -l)
+
+    # Set the prompt to the output of `starship prompt`
+    PS1="$(starship prompt --status=$STATUS --jobs=$NUM_JOBS)"
+    ```
+
+    The built-in Bash integration is more complex to support features like the Command Duration module and compatibility with existing Bash configurations, but the above shows the core idea.
+
+    To see all flags accepted by `starship prompt`:
+
+    ```bash
+    starship prompt --help
+    ```
+
+    All flags are optional — Starship uses whatever context is provided.
+  </Accordion>
+
+  <Accordion title="How do I run Starship on Linux distributions with older versions of glibc?">
+    If you see an error like `version 'GLIBC_2.18' not found (required by starship)` when using the prebuilt binary (for example on CentOS 6 or 7), use the `musl`-compiled binary instead:
+
+    ```bash
+    curl -sS https://starship.rs/install.sh | sh -s -- --platform unknown-linux-musl
+    ```
+  </Accordion>
+
+  <Accordion title="Why do I see 'Executing command timed out' warnings?">
+    Starship runs external commands to gather prompt data — for example, checking the git status or reading a language version. To prevent the prompt from hanging, Starship enforces a time limit on each command. When a command exceeds that limit, Starship stops it and emits this warning.
+
+    You have a few options:
+
+    - **Increase the timeout**: Set the [`command_timeout`](/config/overview#prompt) key in your config to a higher value (in milliseconds).
+    - **Investigate the slow command**: Run `starship timings` to identify which module is slow, then check whether you can optimize it.
+    - **Suppress the warnings**: Set `STARSHIP_LOG=error` to hide warnings without changing the timeout.
+  </Accordion>
+
+  <Accordion title="I see symbols I don't understand or expect. What do they mean?">
+    Run `starship explain` to get a description of every module currently shown in your prompt, including what each symbol represents and why the module is active:
+
+    ```bash
+    starship explain
+    ```
+  </Accordion>
+
+  <Accordion title="Starship is doing something unexpected. How can I debug it?">
+    Enable debug logging with `STARSHIP_LOG`:
+
+    ```bash
+    # Debug a specific module
+    STARSHIP_LOG=trace starship module rust
+
+    # Debug overall prompt performance
+    STARSHIP_LOG=trace starship timings
+    ```
+
+    The `timings` command shows a breakdown of all modules that took more than 1 ms to execute or produced output.
+
+    If you find a bug, use `starship bug-report` to create a pre-populated GitHub issue:
+
+    ```bash
+    starship bug-report
+    ```
+  </Accordion>
+
+  <Accordion title="Why don't I see a glyph or symbol in my prompt?">
+    The most common cause is a misconfigured system font or locale. Check the following:
+
+    1. **Locale**: Your locale must be a UTF-8 value (e.g., `en_US.UTF-8`). If `LC_ALL` is not a UTF-8 value, [update it](https://www.tecmint.com/set-system-locales-in-linux/).
+    2. **Emoji font**: Most systems include one by default, but some (notably Arch Linux) do not. Install a font like [Noto Emoji](https://www.google.com/get/noto/help/emoji/) through your package manager.
+    3. **Nerd Font**: Starship uses [Nerd Font](https://www.nerdfonts.com/) glyphs for many symbols. Make sure your terminal is configured to use a Nerd Font.
+
+    To test your setup, run these commands in your terminal:
+
+    ```bash
+    echo -e "\xf0\x9f\x90\x8d"   # Should display a snake emoji 🐍
+    echo -e "\xee\x82\xa0"        # Should display a Powerline branch symbol 
+    ```
+
+    If either fails to display, your system font configuration needs adjustment. If both display correctly but you still don't see the symbols in Starship, file a bug report.
+  </Accordion>
+
+  <Accordion title="How do I uninstall Starship?">
+    1. Remove the Starship initialization line from your shell config (e.g., `~/.bashrc`, `~/.zshrc`, or `~/.config/fish/config.fish`).
+    2. Delete the Starship binary.
+
+    If you installed via a package manager, follow its uninstall instructions. If you used the install script:
+
+    ```bash
+    sh -c 'rm "$(command -v starship)"'
+    ```
+  </Accordion>
+
+  <Accordion title="How do I install Starship without sudo?">
+    The install script only uses `sudo` when the target directory is not writable by the current user. Set the installation directory to one you own using the `-b` flag:
+
+    ```bash
+    curl -sS https://starship.rs/install.sh | sh -s -- -b ~/.local/bin
+    ```
+
+    For a non-interactive installation, add `-y` to skip the confirmation prompt.
+  </Accordion>
+
+</AccordionGroup>
+
+---
+
+## Submit a bug report
+
+If you encounter unexpected behavior not covered here, use `starship bug-report` to create a pre-populated GitHub issue with your configuration, shell, OS, and Starship version:
+
+```bash
+starship bug-report
+```
